@@ -9,6 +9,7 @@ import {
   IconCalendar, IconClients, IconClock, IconGear, IconHome, IconImage, IconInvoice,
   IconKey, IconLogout, IconMenu, IconOrders, IconPrint, IconStock, IconTag, IconUser,
 } from './icons';
+import RechercheRapide from './RechercheRapide';
 
 export const MENU = [
   { href: '/', label: 'Accueil', icon: IconHome },
@@ -59,6 +60,7 @@ export default function Shell({ user, children }: { user: SessionUser; children:
             </div>
           </Link>
           <div className="slogan">Votre partenaire<br />pour tous vos projets !</div>
+          <RechercheRapide />
           <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu"><IconMenu width={22} height={22} /></button>
         </header>
 

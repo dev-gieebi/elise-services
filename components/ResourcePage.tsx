@@ -2,6 +2,7 @@
 
 // Page générique « liste + fiche » utilisée par toutes les rubriques
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/client';
 import { IconList, IconPlus, IconSave, IconSearch, IconTrash, IconUndo } from './icons';
 import LignesEditor from './LignesEditor';
@@ -111,11 +112,41 @@ export default function ResourcePage({ config, refreshKey = 0 }: { config: Resou
   }, [relKey]);
   useEffect(() => { loadOptions(); }, [loadOptions]);
 
+  // Recherche instantanée : la liste se met à jour pendant la saisie
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const v = q.trim();
+      if (v !== qApplied) { setPage(1); setQApplied(v); }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q, qApplied]);
+
   // Ouverture directe d'une fiche vierge via ?nouveau=1 (raccourcis de l'accueil)
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('nouveau')) nouveau();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Ouverture directe d'une fiche via ?id=… (recherche rapide de l'en-tête)
+  const router = useRouter();
+  const pathname = usePathname();
+  const idUrl = useSearchParams().get('id');
+  useEffect(() => {
+    if (!idUrl) return;
+    let annule = false;
+    api(`${base}/${encodeURIComponent(idUrl)}`)
+      .then((r) => {
+        if (annule || !r.data) return;
+        // La liste n'affiche que l'élément trouvé : son numéro devient la recherche
+        const num = r.data.numero || r.data.reference;
+        if (num) { setQ(num); setQApplied(num); setPage(1); }
+        choisir(r.data);
+      })
+      .catch((e) => !annule && notify(e.message, false))
+      .finally(() => !annule && router.replace(pathname, { scroll: false }));
+    return () => { annule = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idUrl]);
 
   const set = (patch: any) => setForm((f: any) => ({ ...f, ...patch }));
 
@@ -237,7 +268,7 @@ export default function ResourcePage({ config, refreshKey = 0 }: { config: Resou
         <div className="card">
           <div className="card-h"><IconList /> {config.title}</div>
           <div className="toolbar">
-            <form className="search" onSubmit={(e) => { e.preventDefault(); setPage(1); setQApplied(q); }}>
+            <form className="search" onSubmit={(e) => { e.preventDefault(); setPage(1); setQApplied(q.trim()); }}>
               <IconSearch />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={config.searchPlaceholder} />
               <button aria-label="Rechercher"><IconSearch /></button>

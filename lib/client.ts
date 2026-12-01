@@ -44,5 +44,6 @@ const COULEURS: Record<string, string> = {
   'Brouillon': '', 'Envoyée au client': 'blue', 'Validée': 'green', 'À corriger': 'orange', 'Rejetée': 'red',
   'Entrée': 'green', 'Sortie': 'red', 'Ajustement': 'blue',
   superadmin: 'blue', utilisateur: '',
+  Actif: 'green', Inactif: 'red',
 };
 export const badgeClass = (v: string) => `badge ${COULEURS[v] ?? ''}`;
